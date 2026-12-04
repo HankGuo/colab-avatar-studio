@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+Thumbs.db
+._*
+.venv/
+venv/
+avatar-studio/
+*.wav
+*.m4a
+*.mp3
+*.mp4
+*.mov
+*.srt
+*.log

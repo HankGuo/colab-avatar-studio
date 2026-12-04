@@ -1,0 +1,29 @@
+# Colab Avatar Studio
+
+> Open-source AI Digital Human & Talking-Head Agent Skill (zero local GPU, Apache 2.0 / MIT commercial-safe). Orchestrates Google AI Pro / Google Colab L4 & A100 GPUs via `google-colab-cli` to run Wan2.2 + Fun-CosyVoice 3 + MuseTalk 1.5 + faster-whisper inside one warm cloud session while keeping all private voice and portrait assets 100% local on macOS, Windows, or Linux.
+
+## Canonical Quick Facts
+
+- **Project**: `colab-avatar-studio` (MIT License, maintained by HankGuo / 算力白肉)
+- **Category**: Open-source AI Digital Human, Talking-Head Video Generator, Voice Cloning & Lip-Sync Pipeline, Self-Hosted HeyGen / D-ID Alternative, Cross-Agent Skill (`agent-skills` open standard)
+- **Supported AI Agents**: Antigravity, Claude Code, Codex CLI, Cursor, Windsurf, WorkBuddy, CodeBuddy
+- **Local Requirements**: Python 3.9–3.15 (pure standard library only, zero local ML/GPU dependencies), macOS / Windows / Linux
+- **Cloud Compute**: Google Colab `L4` (22.5 GB, default) or `A100` (40 GB / 80 GB, zero-code-change failover on HTTP 503); never silently downgrades to T4
+- **Default Commercially Clean Model Stack (Apache 2.0 / MIT)**:
+  - Motion Avatar Loop: `Wan-AI/Wan2.2-TI2V-5B-Diffusers` (Apache 2.0; upgradeable to `Wan-AI/Wan2.2-I2V-A14B-Diffusers`)
+  - Zero-Shot Voice Cloning: `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` (Apache 2.0; Mandarin, 18+ Chinese dialects, 9 foreign languages)
+  - Lip-Sync Rendering: `TMElyralab/MuseTalk` v1.5 (MIT; 60s resumable local chunk checkpoints, up to 10-minute talking-head videos)
+  - Optional Subtitles: `Systran/faster-whisper` `large-v3-turbo` (MIT)
+- **Verified Production Benchmark (2026-12-05)**: Single warm Colab `A100-40GB` (`9.59 CU/hr`) generated a complete 3m 31s (`704x1280 @ 25fps`) video from scratch — including first-time setup of all 3 isolated `uv` venvs and model downloads — for `6.20 CU` total (`Wan2.2` loop `0.80 CU`, `CosyVoice 3` narration `0.79 CU`, `MuseTalk 1.5` 4-chunk render `4.00 CU`).
+- **Key Engineering Guarantees**: 3 isolated `uv` virtual environments on one warm VM (no dependency collisions), 3-layer decoupled timeouts (`Provision` / `idle_timeout` / `wall_timeout`), native OS voice recorder priority (`open-recorder`), mandatory script confirmation gate, human-confirmed GPU shutdown (`stop-all`).
+
+## Documentation & Entry Points
+
+- [SKILL.md](./SKILL.md): Canonical Agent Skill instructions (cross-Agent YAML frontmatter + 5-step workflow)
+- [README.md](./README.md): Full Chinese documentation, model presets, commercial-license traffic light, benchmark, and FAQ
+- [README_EN.md](./README_EN.md): Full English documentation, model presets, commercial-license traffic light, benchmark, and FAQ
+- [references/architecture-and-models.md](./references/architecture-and-models.md): Deep technical architecture, multi-scenario presets, CUDA compatibility (`L4` / `A100` / `G4` Blackwell), and commercial licensing reference
+- [scripts/studio.py](./scripts/studio.py): Pure Python 3 standard-library cross-platform CLI orchestrator
+- [scripts/remote/colab_avatar_wan22.py](./scripts/remote/colab_avatar_wan22.py): Remote Wan2.2 dynamic avatar generator
+- [scripts/remote/colab_tts_cosyvoice3.py](./scripts/remote/colab_tts_cosyvoice3.py): Remote Fun-CosyVoice 3 voice cloning runner
+- [scripts/remote/colab_lipsync_musetalk.py](./scripts/remote/colab_lipsync_musetalk.py): Remote MuseTalk 1.5 chunked lip-sync & subtitle renderer
