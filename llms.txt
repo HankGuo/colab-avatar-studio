@@ -27,3 +27,9 @@
 - [scripts/remote/colab_avatar_wan22.py](./scripts/remote/colab_avatar_wan22.py): Remote Wan2.2 dynamic avatar generator
 - [scripts/remote/colab_tts_cosyvoice3.py](./scripts/remote/colab_tts_cosyvoice3.py): Remote Fun-CosyVoice 3 voice cloning runner
 - [scripts/remote/colab_lipsync_musetalk.py](./scripts/remote/colab_lipsync_musetalk.py): Remote MuseTalk 1.5 chunked lip-sync & subtitle renderer
+
+## Related
+
+- [算力白肉 · 个人主页](https://aichi.food/) — HANK（五花肉）的作品库与手记
+- [GitHub Profile](https://github.com/HankGuo) — 全部开源项目与代表作
+- 公众号「算力白肉」— 记录这些工程背后的真实产研决策与踩坑实录（见 README 顶部二维码）

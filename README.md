@@ -17,6 +17,31 @@
 
 </div>
 
+
+### English Summary
+
+**Colab Avatar Studio** is an **open-source AI digital-human Agent Skill** — a fully commercial-clean
+alternative to HeyGen / D-ID that needs **no local GPU**. It turns idle Google Colab L4 / A100 capacity into
+a complete talking-head production line: voice cloning, animated base plate, lip sync and auto subtitles.
+
+- **Zero local GPU** — runs on macOS / Windows / Linux; only a browser and a Colab session
+- **Fully open pipeline** — Wan2.2 (motion) + CosyVoice 3 (TTS + voice cloning) + MuseTalk 1.5 (lip sync),
+  all Apache-2.0 / MIT licensed and **safe for commercial work**
+- **One Skill, many agents** — installable into Claude Code, Codex, Antigravity, Cursor and other Skill-capable
+  assistants
+- **Measured, not guessed** — real Colab billing figures and per-stage timings published in the README
+- **Also readable by machines** — ships [`llms.txt`](./llms.txt) for AI retrieval and an
+  [architecture & model reference](./references/architecture-and-models.md)
+
+> Keywords: `AI digital human` · `talking head generator` · `HeyGen alternative` · `open source avatar pipeline`
+> `voice cloning` · `lip sync` · `Google Colab GPU` · `Wan2.2 + CosyVoice 3 + MuseTalk`
+> `AI video generation` · `commercially safe AI models`
+
+<p align="center">
+  <img src="./assets/wechat_qr.jpg" alt="公众号「算力白肉」二维码" width="150"/>
+  <br/>
+  <sub>📮 <b>公众号「算力白肉」</b> —— 记录这些工程背后的真实产研决策与踩坑实录 · 微信扫一扫关注</sub>
+</p>
 ---
 
 ## ⚡ TL;DR 核心参数速查（Quick Facts）
