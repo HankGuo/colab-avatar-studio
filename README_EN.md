@@ -251,4 +251,10 @@ Released under the **[MIT License](./LICENSE)** — free for personal and commer
 > ### 🥓 Built & Open-Sourced by HankGuo (WeChat Official Account: **算力白肉**)
 >
 > If this Skill turned your idle Google Colab credits into real videos, please drop a **⭐ Star** on GitHub!
-> For practical AI Agent workflows, open-source GPU cost-engineering playbooks, and real creator breakdowns, follow our WeChat Official Account: **`算力白肉`**.
+> For practical AI Agent workflows, open-source GPU cost-engineering playbooks, and real creator breakdowns, scan the QR code or search **`算力白肉`** on WeChat:
+>
+> <p align="center">
+>   <img src="./assets/wechat_qr.jpg" width="200" alt="算力白肉 WeChat Official Account QR Code" />
+>   <br />
+>   <sub>Scan on WeChat or search <b>算力白肉</b></sub>
+> </p>
