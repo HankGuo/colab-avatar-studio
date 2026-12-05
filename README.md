@@ -324,10 +324,6 @@ colab-avatar-studio/
 > 也欢迎微信扫码关注微信公众号 **「算力白肉」** —— 持续分享 **AI Agent 实战工作流、
 > 低成本开源算力压榨技巧、个人自动化工具与商业落地复盘**。
 >
-> <p align="center">
->   <img src="./assets/wechat_qr.jpg" width="200" alt="算力白肉 微信公众号二维码" />
->   <br />
->   <sub>微信扫码或搜索 <b>「算力白肉」</b> ｜ 一起把硬核算力讲出烟火气</sub>
-> </p>
+<img src="./assets/wechat_qr.jpg" width="120" alt="算力白肉 微信公众号二维码" />
 
 </details>
