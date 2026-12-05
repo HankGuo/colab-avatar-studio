@@ -20,8 +20,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The README claims support for Python 3.9 through 3.15.
-        python-version: ["3.9", "3.12", "3.13"]
+        # The README claims support for Python 3.9 through 3.15. Pin the
+        # exact patch versions: a bare "3.9" makes setup-python resolve to a
+        # build that is not available for the runner image, which fails the
+        # job before any test runs.
+        python-version: ["3.9.25", "3.12", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
