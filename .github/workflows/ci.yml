@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    # The orchestrator is pure Python 3 standard library by design — no
+    # third-party packages — so these tests run on any runner, on any
+    # supported Python version, with no Colab session and no GPU.
+    name: Orchestrator unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The README claims support for Python 3.9 through 3.15.
+        python-version: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python3 tests/test_studio.py
+
+  syntax:
+    # The remote worker scripts are templates that are written to the Colab
+    # VM at run time, so they are never imported here. A syntax error in one
+    # would only surface after a GPU has already been paid for.
+    name: Syntax check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile all scripts
+        run: |
+          python3 -m compileall -q scripts tests
+          echo "compiled OK"
