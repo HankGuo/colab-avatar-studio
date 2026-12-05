@@ -14,17 +14,29 @@ jobs:
     # The orchestrator is pure Python 3 standard library by design — no
     # third-party packages — so these tests run on any runner, on any
     # supported Python version, with no Colab session and no GPU.
-    name: Orchestrator unit tests
-    runs-on: ubuntu-latest
+    name: Orchestrator unit tests (Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        # The README claims support for Python 3.9 through 3.15. Pin the
-        # exact patch versions: a bare "3.9" makes setup-python resolve to a
-        # build that is not available for the runner image, which fails the
-        # job before any test runs.
-        python-version: ["3.9.25", "3.12", "3.14", "3.15"]
+        # The README claims support for Python 3.9 through 3.15.
+        #
+        # Python 3.9 has reached end of life and its last builds target
+        # Ubuntu 22.04 / 24.04 only. On a newer runner image setup-python
+        # refuses to install it ("the version '3.9.25' with architecture
+        # 'x64' was not found for Ubuntu 26.04"), so the 3.9 job is pinned
+        # to the last runner image that still ships a 3.9 build. The newer
+        # interpreters run on the current image.
+        include:
+          - python-version: "3.9.25"
+            os: ubuntu-24.04
+          - python-version: "3.12"
+            os: ubuntu-latest
+          - python-version: "3.14"
+            os: ubuntu-latest
+          - python-version: "3.15"
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
