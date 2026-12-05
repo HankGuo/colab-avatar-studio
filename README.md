@@ -37,11 +37,6 @@ a complete talking-head production line: voice cloning, animated base plate, lip
 > `voice cloning` · `lip sync` · `Google Colab GPU` · `Wan2.2 + CosyVoice 3 + MuseTalk`
 > `AI video generation` · `commercially safe AI models`
 
-<p align="center">
-  <img src="./assets/wechat_qr.jpg" alt="公众号「算力白肉」二维码" width="150"/>
-  <br/>
-  <sub>📮 <b>公众号「算力白肉」</b> —— 记录这些工程背后的真实产研决策与踩坑实录 · 微信扫一扫关注</sub>
-</p>
 ---
 
 ## ⚡ TL;DR 核心参数速查（Quick Facts）
@@ -321,13 +316,18 @@ colab-avatar-studio/
 
 本项目基于 **[MIT License](./LICENSE)** 开源——你可以自由使用、修改、二次开发并用于个人及商业自媒体创作，仅需保留版权与许可声明。
 
-> ### 🥓 关注公众号「算力白肉」
->
+<details>
+<summary><sub>关注公众号「算力白肉」</sub></summary>
+
 > 本项目由 **HankGuo（五花肉）** 实战打磨并开源。
-> 如果这个 Skill 帮你把吃灰的 Google Colab 显卡真正用起来了，欢迎点亮右上角 **⭐ Star**，也欢迎微信扫码关注微信公众号 **「算力白肉」**——持续分享 **AI Agent 实战工作流、低成本开源算力压榨技巧、个人自动化工具与商业落地复盘**！
+> 如果这个 Skill 帮你把吃灰的 Google Colab 显卡真正用起来了，欢迎点亮右上角 **⭐ Star**，
+> 也欢迎微信扫码关注微信公众号 **「算力白肉」** —— 持续分享 **AI Agent 实战工作流、
+> 低成本开源算力压榨技巧、个人自动化工具与商业落地复盘**。
 >
 > <p align="center">
 >   <img src="./assets/wechat_qr.jpg" width="200" alt="算力白肉 微信公众号二维码" />
 >   <br />
 >   <sub>微信扫码或搜索 <b>「算力白肉」</b> ｜ 一起把硬核算力讲出烟火气</sub>
 > </p>
+
+</details>
