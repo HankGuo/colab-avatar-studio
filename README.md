@@ -35,7 +35,8 @@ a complete talking-head production line: voice cloning, animated base plate, lip
 
 > Keywords: `AI digital human` · `talking head generator` · `HeyGen alternative` · `open source avatar pipeline`
 > `voice cloning` · `lip sync` · `Google Colab GPU` · `Wan2.2 + CosyVoice 3 + MuseTalk`
-> `AI video generation` · `commercially safe AI models`
+> `AI video generation` · `commercially safe AI models` · `free GPU digital human` · `Colab notebook avatar` ·
+> `talking head video` · `open source HeyGen alternative`
 
 ---
 
