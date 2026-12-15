@@ -17,6 +17,10 @@
 - **Historical author-reported run (2026-12-05)**: Single warm Colab `A100-40GB` (`9.59 CU/hr`) generated a complete 3m 31s (`704x1280 @ 25fps`) video from scratch — including first-time setup of all 3 isolated `uv` venvs and model downloads — for `6.20 CU` total (`Wan2.2` loop `0.80 CU`, `CosyVoice 3` narration `0.79 CU`, `MuseTalk 1.5` 4-chunk render `4.00 CU`).
 - **Workflow conventions**: 3 isolated `uv` virtual environments on one warm VM (no dependency collisions), 3-layer decoupled timeouts (`Provision` / `idle_timeout` / `wall_timeout`), native OS voice recorder priority (`open-recorder`), mandatory script confirmation gate, human-confirmed GPU shutdown (`stop-all`).
 
+## Local course editions
+
+- [Course workflow](./references/course.md): `studio.py course lesson.json` reviews authorized clips or completed pipeline jobs. No network. Local builds need FFmpeg and ffprobe. The learner folder includes a multilingual player, per-language MP4, caption and chapter WebVTT. The editor package includes clips and a Video Studio edit list. Translation review is manual.
+
 ## Documentation & Entry Points
 
 - [SKILL.md](./SKILL.md): Canonical Agent Skill instructions (cross-Agent YAML frontmatter + 5-step workflow)

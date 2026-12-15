@@ -14,6 +14,12 @@
 
 </div>
 
+## Revise one scene, keep the other language versions
+
+Already have approved talking-head clips? Use `python3 scripts/studio.py course lesson.json` to review source and translation changes before assembling an offline mini-course. This works with local clips or completed pipeline jobs. Search captions, switch language at the same chapter and hand the clips to Video Studio with a hash-matched edit list. Unchanged language masters can be reused without remuxing.
+
+[Try the offline fixture and inspect the manifest](references/course.md). Local packaging needs FFmpeg and ffprobe, not a Colab session. This is not automated translation or a hosted LMS.
+
 ## Plan first. Resume only the changed stages.
 
 Use authorized local files. This command reads them locally and returns a JSON plan without installing the CLI, creating folders or contacting Colab.
@@ -51,7 +57,7 @@ Many developers and creators subscribe to **Google AI Pro** (or Colab Pro / Pay-
 
 | Dimension | Commercial SaaS (HeyGen / D-ID) & Manual Notebooks | **`colab-avatar-studio`** |
 | :--- | :--- | :--- |
-| **Local Hardware** | Needs 24GB+ local GPU or noisy fans | **Zero local ML/video compute** — runs on any Mac, Windows, or Linux laptop |
+| **Local Hardware** | Needs 24GB+ local GPU or noisy fans | **Cloud generation uses no local GPU; optional course packaging runs locally** — runs on any Mac, Windows, or Linux laptop |
 | **Asset privacy** | Uploaded to vendor | Local library; selected assets and text are uploaded to Colab for processing. The session stays warm by default. |
 | **Dependency Isolation** | `diffusers` / `transformers` / `mmcv` break each other | **3 isolated `uv` venvs on one warm VM** (Py3.13 + Py3.13 + Py3.10), zero conflicts |
 | **Rights review** | Check platform terms | Check model weights, components and likeness consent before use. |

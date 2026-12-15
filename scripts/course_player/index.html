@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'">
+  <title>Course Studio</title>
+  <link rel="stylesheet" href="player.css">
+  <script type="application/json" id="lesson">COURSE_DATA</script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><span class="overline">LESSON / OFFLINE</span><h1></h1></div>
+      <label id="language-label">Language <select id="language"></select></label>
+    </header>
+    <div class="columns">
+      <section>
+        <video controls playsinline preload="metadata"></video>
+        <div class="toolbar">
+          <span id="chapter"></span>
+          <a id="download" download>MP4</a>
+          <a id="captions" download>VTT</a>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+      <aside>
+        <label for="search" id="search-label">Find a chapter or a caption</label>
+        <input type="search" id="search" autocomplete="off">
+        <nav id="toc"></nav>
+        <p id="empty" hidden></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

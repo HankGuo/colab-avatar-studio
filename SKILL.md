@@ -15,7 +15,7 @@ metadata:
 面向任意自媒体创作者 / UP 主的**通用、去绑定、使用前核对各组件许可**的开源数字人干播系统：
 
 * **Skill 与个人资产彻底分离**：Skill 代码不含任何个人路径或账号信息；每位创作者的私有资产（原声、定妆照、循环底片、文案、成片）默认存放在工作区 `./avatar-studio` 或 `~/avatar-studio`（可用环境变量 `AVATAR_STUDIO_DIR` 或 `--studio-dir` 自由指定）。
-* **本机零 AI/视频计算**：本机只负责管文件与发指令，全部推理与视频封装在 **Google Colab `L4` 起步（允许 `L4 / A100 / G4`，不静默降级 `T4`）** 上托管完成，无需 Google Drive。
+* **云端生成**：本机负责管文件与发指令，全部推理与视频封装在 **Google Colab `L4` 起步（允许 `L4 / A100 / G4`，不静默降级 `T4`）** 上托管完成，无需 Google Drive。
 * **默认模型（独立核对模型、权重和依赖许可）**：`Fun-CosyVoice 3`（Apache 2.0）+ `Wan2.2-TI2V-5B / I2V-A14B`（Apache 2.0）+ `MuseTalk 1.5`（MIT）+ `faster-whisper`（MIT）。
 * **三大模型在同台热机上各自 `uv` 隔离零冲突**：`venv_wan22` / `venv_cosyvoice3` / `musetalk_venv`，支持单会话连续复用调试。
 
@@ -24,6 +24,10 @@ metadata:
 中控脚本：`<SKILL_DIR>/scripts/studio.py`（位于本 `SKILL.md` 同级的 `scripts/studio.py`；纯 Python 3 标准库，兼容 **Python 3.9–3.15**，零本机第三方依赖，**跨 macOS / Windows / Linux 通用**。执行命令前，Agent 应自动定位本 Skill 的安装路径 `<SKILL_DIR>`，例如 `~/.agents/skills/colab-avatar-studio` 或 `~/.claude/skills/colab-avatar-studio`；Windows 下将 `python3` 替换为 `python`）。
 
 ---
+
+## 离线短课交付（独立于下方云端生成流程）
+
+若用户已有合法授权的视频或已完成的 pipeline 任务，想要按章节维护多语种课程，使用 `studio.py course 清单.json`。它默认只读、无需账号或云端前置检查。原文变化时先向用户指出相关译版，不要自动替换、自动确认。由用户明确审阅授权后，才用 `--approve` 对应摘要进行本地 FFmpeg 打包，并用 `--verify` 复核。不得以打包为由上传原声或任务日志。仅将 learner 目录交给已授权收件人；editor 目录另作授权。详见 [course.md](references/course.md)。
 
 ## 核心铁律（任何 Agent 必须严格遵守）
 

@@ -3,7 +3,7 @@
 colab-avatar-studio local orchestrator (pure Python 3 standard library).
 
 Architecture (All-L4+ Warm Session Model):
-- Local machine (macOS / Windows / Linux) runs ZERO ML/video compute: only asset management + Colab CLI dispatch.
+- Cloud generation uses the Colab CLI. Optional course packaging uses local FFmpeg, never a model.
 - Minimum GPU tier: NVIDIA L4 (22.5GB VRAM). Also supports A100 / G4 when requested.
   Never silently downgrades to T4 or static shortcuts.
 - Warm-session persistence by default: once an L4 session ('av-l4') is provisioned,
@@ -1857,11 +1857,28 @@ def cmd_pipeline(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_course(args: argparse.Namespace) -> int:
+    """Prepare a local, review-gated multilingual course. Never contact Colab."""
+    from course import process
+    result = process(Path(args.manifest).expanduser().resolve(),
+                     Path(args.studio_dir).expanduser().resolve(), args.approve, args.verify)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Colab Avatar Studio local orchestrator (All-L4+ Warm Session Edition)")
     p.add_argument("--studio-dir", default=str(DEFAULT_STUDIO_DIR), help="Local private asset directory")
     p.add_argument("--auth", default=None, choices=["oauth2", "adc"], help="Optional colab --auth override")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    p_course = sub.add_parser("course", help="Review and package local multilingual scenes without Colab")
+    p_course.add_argument("manifest", help="Path to a course JSON file")
+    mode = p_course.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="Read-only scene and translation review plan (default)")
+    mode.add_argument("--approve", metavar="REVIEW_DIGEST", help="Build the reviewed edition locally with FFmpeg")
+    mode.add_argument("--verify", action="store_true", help="Verify the current edition and all learner/editor files")
+    p_course.set_defaults(func=cmd_course)
 
     p_boot = sub.add_parser("bootstrap", help="Stage 0: Cross-platform pre-flight check & auto-install colab CLI (macOS/Win/Linux)")
     p_boot.add_argument("--install", action="store_true", help="Auto-install google-colab-cli via uv or pip if missing")
