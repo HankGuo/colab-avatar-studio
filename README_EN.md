@@ -2,7 +2,7 @@
 
 # 🎬 Colab Avatar Studio — Open-Source AI Digital Human Agent Skill
 
-**Zero local GPU required (macOS / Windows / Linux). Turn idle Google AI Pro / Google Colab L4 & A100 GPUs into a 100% open-source, commercially clean AI Digital Human, Voice Cloning & Lip-Sync Talking-Head pipeline — orchestrated by any AI Agent.**
+**Zero local GPU required (macOS / Windows / Linux). Turn idle Google AI Pro / Google Colab L4 & A100 GPUs into a cloud-based AI Digital Human, Voice Cloning & Lip-Sync Talking-Head pipeline — orchestrated by any AI Agent.**
 
 [简体中文](./README.md) · [English](./README_EN.md) · [Deep Architecture & License Reference (CN)](./references/architecture-and-models.md) · [llms.txt](./llms.txt)
 
@@ -10,24 +10,35 @@
 [![Agent Skills Standard](https://img.shields.io/badge/Agent_Skill-Cross--Agent_Compatible-blue.svg)](#1-minute-cross-platform--cross-agent-install)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%E2%80%933.15_Stdlib_Only-3776AB.svg)](#prerequisites)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#1-minute-cross-platform--cross-agent-install)
-[![Commercial Clean](https://img.shields.io/badge/Models-Apache_2.0_%2F_MIT_Only-brightgreen.svg)](#commercial-license-traffic-light-for-creators)
 [![Colab GPU](https://img.shields.io/badge/Google_Colab-L4_%7C_A100_Warm_Session-F9AB00.svg)](#google-colab-gpu-tiers--live-benchmark)
 
 </div>
+
+## Plan first. Resume only the changed stages.
+
+Use authorized local files. This command reads them locally and returns a JSON plan without installing the CLI, creating folders or contacting Colab.
+
+```sh
+python3 scripts/studio.py pipeline --job-id episode01 --resume --dry-run \
+  --avatar-video loop.mp4 --ref-audio sample.wav --script episode.txt
+```
+
+Check the upload list before removing `--dry-run`: remote jobs can incur charges and transfer source media and text. A matching `--job-id` enables checkpoints. `--resume` verifies inputs, worker code and local outputs with SHA-256. An unchanged final file needs no VM, including no shutdown; check previously running sessions separately. Changing only subtitles can reuse rendered chunks but still requires preparation and merge. Existing size-only caches are ignored. Do not run the same job or VM concurrently. [How this works](references/recovery.md).
+
 
 ---
 
 ## ⚡ TL;DR Quick Facts
 
-> **What it is**: `colab-avatar-studio` is an MIT-licensed, open-source **AI Digital Human Agent Skill** (a zero-subscription, privacy-first **open-source HeyGen / D-ID alternative**) that orchestrates idle **Google AI Pro / Google Colab L4 & A100 GPUs** via `google-colab-cli` to automate **voice cloning + dynamic avatar loops + lip-sync + subtitles** with zero local GPU required.
+> **What it is**: `colab-avatar-studio` is an MIT-licensed, open-source **AI Digital Human Agent Skill** (a Colab-backed **open-source HeyGen / D-ID alternative**) that orchestrates idle **Google AI Pro / Google Colab L4 & A100 GPUs** via `google-colab-cli` to automate **voice cloning + dynamic avatar loops + lip-sync + subtitles** with zero local GPU required.
 
 | Attribute | Verified Specification (`2026-12`) |
 | :--- | :--- |
-| **Primary Use Cases** | Open-source AI Digital Human, Talking-Head Video Automation, Multilingual Creator Channels, Self-Hosted HeyGen / D-ID Alternative |
+| **Primary Use Cases** | Open-source AI Digital Human, Talking-Head Video Automation, Multilingual Creator Channels, Colab-backed HeyGen / D-ID Alternative |
 | **Default Open-Source Stack** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` + `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` + `TMElyralab/MuseTalk` v1.5 + `faster-whisper` |
-| **Commercial License** | **🟢 100% Apache 2.0 / MIT** (both code and model weights safe for monetized creator channels) |
+| **License** | MIT for this repository only. Check each downloaded component and asset separately. |
 | **Local System** | **Zero local GPU**; pure Python 3.9–3.15 stdlib on **macOS (Apple Silicon / Intel), Windows, and Linux** |
-| **Cloud GPU & Benchmark** | Google Colab **`L4`** default, zero-code-change failover to **`A100`** on `HTTP 503`; verified `A100-40GB` cold-start + 3m 31s full render = **`6.20 CU`** |
+| **Cloud GPU & Benchmark** | Google Colab **`L4`** default, manual switch to **`A100`** on `HTTP 503`; verified `A100-40GB` cold-start + 3m 31s full render = **`6.20 CU`** |
 | **Compatible AI Agents** | Open **Agent Skills** standard: **Antigravity, Claude Code, Codex CLI, Cursor, Windsurf, WorkBuddy, CodeBuddy** |
 
 ---
@@ -41,9 +52,9 @@ Many developers and creators subscribe to **Google AI Pro** (or Colab Pro / Pay-
 | Dimension | Commercial SaaS (HeyGen / D-ID) & Manual Notebooks | **`colab-avatar-studio`** |
 | :--- | :--- | :--- |
 | **Local Hardware** | Needs 24GB+ local GPU or noisy fans | **Zero local ML/video compute** — runs on any Mac, Windows, or Linux laptop |
-| **Asset Privacy** | Voice & portrait uploaded to 3rd-party SaaS | **100% local private studio** — no Google Drive mount; cloud VM torn down on demand |
+| **Asset privacy** | Uploaded to vendor | Local library; selected assets and text are uploaded to Colab for processing. The session stays warm by default. |
 | **Dependency Isolation** | `diffusers` / `transformers` / `mmcv` break each other | **3 isolated `uv` venvs on one warm VM** (Py3.13 + Py3.13 + Py3.10), zero conflicts |
-| **Commercial Safety** | Easy to accidentally use `CC-BY-NC` / `InsightFace` weights | **Default stack is 100% 🟢 Apache 2.0 / MIT** — safe for monetized creator channels |
+| **Rights review** | Check platform terms | Check model weights, components and likeness consent before use. |
 | **Long-Video Resilience** | One disconnect ruins a 10-minute render | **60-second local checkpointed chunks** + 3-layer decoupled timeouts |
 | **Compute Cost Guard** | Re-queuing every step or forgetting to shut down | **Single warm-session reuse** + live CU burn-rate report + **human-confirmed shutdown** |
 
@@ -163,36 +174,24 @@ python3 scripts/studio.py pipeline \
 
 | Scenario | Motion / Avatar Layer | Voice Cloning Layer | Lip-Sync / Render Layer | Recommended GPU | License Rating | Best For |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Preset A: Daily Talking-Head Default (Built-in)** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` | `TMElyralab/MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 🟢 **Apache 2.0 + MIT** | 90% of tech/educational creators; up to 10-min videos at minimal cost |
-| **Preset B: Real-Camera 30s Loop (Max Realism)** | Record a 30s tripod clip once → place in `02_avatars/` | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | 🟢 **Apache 2.0 + MIT** | 100% real skin/lighting, skips I2V compute on every episode |
-| **Preset C: Flagship 14B Cinematic Loop** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` (14B MoE) | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 (on A100) | **`A100-80G`** / **`G4-96G`** (avatar stage) | 🟢 **Apache 2.0 + MIT** | Hero channel intros & flagship episodes via `--model-id` |
-| **Preset D: Audio-Driven Full Gestures (Shorts)** | `Wan-AI/Wan2.2-S2V-14B` or `antgroup/echomimic_v3` | `Fun-CosyVoice 3-0.5B` | End-to-end native output | **`A100-80G`** / **`G4-96G`** | 🟢 **Apache 2.0** | Expressive 15–60s hooks & promo shorts |
-| **Preset E: Multilingual / Dialect Distribution** | Reuse Preset A / B loop | `Fun-CosyVoice 3-0.5B` (9 languages + 18+ Chinese dialects) | `MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 🟢 **Apache 2.0 + MIT** | Multi-region YouTube / Bilibili / TikTok channels in your own voice |
+| **Preset A: Daily Talking-Head Default (Built-in)** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` | `TMElyralab/MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | Review required | 90% of tech/educational creators; up to 10-min videos at minimal cost |
+| **Preset B: Real-Camera 30s Loop (Max Realism)** | Record a 30s tripod clip once → place in `02_avatars/` | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | Review required | 100% real skin/lighting, skips I2V compute on every episode |
+| **Preset C: Flagship 14B Cinematic Loop** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` (14B MoE) | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 (on A100) | **`A100-80G`** / **`G4-96G`** (avatar stage) | Review required | Hero channel intros & flagship episodes via `--model-id` |
+| **Preset D: Audio-Driven Full Gestures (Shorts)** | `Wan-AI/Wan2.2-S2V-14B` or `antgroup/echomimic_v3` | `Fun-CosyVoice 3-0.5B` | End-to-end native output | **`A100-80G`** / **`G4-96G`** | Review required | Expressive 15–60s hooks & promo shorts |
+| **Preset E: Multilingual / Dialect Distribution** | Reuse Preset A / B loop | `Fun-CosyVoice 3-0.5B` (9 languages + 18+ Chinese dialects) | `MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | Review required | Multi-region YouTube / Bilibili / TikTok channels in your own voice |
 
 ---
 
-## 🚦 Commercial License Traffic Light for Creators
+## Licensing checklist
 
-**Open-source code does not always mean commercially usable weights.** Every model below has been verified against its repository terms:
-
-| Rating | Model / Repo | Code License | Weights License | Creator Guidance |
-| :---: | :--- | :--- | :--- | :--- |
-| 🟢 | **`Wan-AI/Wan2.2-TI2V-5B / I2V-A14B / S2V-14B`** | Apache 2.0 | Apache 2.0 | **Commercial-safe** (Built-in default) |
-| 🟢 | **`FunAudioLLM/Fun-CosyVoice3-0.5B-2512`** | Apache 2.0 | Apache 2.0 | **Commercial-safe** (Built-in default) |
-| 🟢 | **`TMElyralab/MuseTalk` v1.5** | MIT | MIT | **Commercial-safe** (Built-in default) |
-| 🟢 | **`Systran/faster-whisper`** | MIT | MIT | **Commercial-safe** (Built-in default) |
-| 🟢 | **`antgroup/echomimic_v3`** | Apache 2.0 | Apache 2.0 | **Commercial-safe** (Audio-driven alternative) |
-| 🟡 | **`index-tts/index-tts` (IndexTTS)** | Apache 2.0 | Bilibili Model License | Threshold-based commercial terms (>100M MAU/RMB revenue requires written approval) |
-| 🟡 | **`bytedance/LatentSync`** | Apache 2.0 | OpenRAIL / custom | High lip detail but slower; check the exact HF checkpoint model card before commercial scaling |
-| 🟡 | **`KwaiVGI/LivePortrait`** | MIT | MIT (**bundles InsightFace**) | Default `InsightFace buffalo_l` detector is **Non-Commercial Research Only** — must replace detector for commercial use |
-| 🔴 | **`SWivid/F5-TTS`** | MIT | **CC-BY-NC 4.0** | Pretrained checkpoints & Emilia dataset prohibit commercial use |
-| 🔴 | **`2noise/ChatTTS`** | **AGPL-3.0** | **CC-BY-NC 4.0** | Copyleft + strictly non-commercial academic/research weights |
+This repository's license does not determine rights to third-party weights or assets.
+Review the exact versions and their dependencies: [Wan](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers), [CosyVoice](https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512), [MuseTalk notices](https://github.com/TMElyralab/MuseTalk/issues/428), [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Verify consent for voice and likeness, and platform disclosure requirements.
 
 ---
 
 ## ⚡ Google Colab GPU Tiers & Live Benchmark
 
-> **Verified Live Run (`2026-12-05`)**: On a single Google Colab **`A100-40GB` (`9.59 CU/hr`)**, this exact repo generated a complete **3m 31s (`704×1280 @ 25fps`)** talking-head video from scratch — **including first-time setup of all 3 venvs and model downloads — for `6.20 CU` total** (`Wan2.2` loop: `0.80 CU`, `CosyVoice 3` narration: `0.79 CU`, `MuseTalk 1.5` 4-chunk render: `4.00 CU`). Reusing the cached avatar loop cuts subsequent episode costs dramatically.
+> **Historical author-reported run (`2026-12-05`)**: On a single Google Colab **`A100-40GB` (`9.59 CU/hr`)**, this exact repo generated a complete **3m 31s (`704×1280 @ 25fps`)** talking-head video from scratch — **including first-time setup of all 3 venvs and model downloads — for `6.20 CU` total** (`Wan2.2` loop: `0.80 CU`, `CosyVoice 3` narration: `0.79 CU`, `MuseTalk 1.5` 4-chunk render: `4.00 CU`). Reusing the cached avatar loop cuts subsequent episode costs dramatically.
 
 | GPU Tier | Architecture / VRAM | Full 3-Stage Compatibility | Auto VRAM Strategy | Recommended Role |
 | :--- | :--- | :--- | :--- | :--- |
@@ -224,7 +223,7 @@ Yes. Your local machine runs only a pure Python 3 stdlib orchestrator (`studio.p
 <details>
 <summary><b>2. Is this pipeline safe for monetized YouTube / Bilibili / TikTok channels and commercial work?</b></summary>
 
-Yes. Every default model is strictly **Apache 2.0 or MIT** (`Wan2.2` Apache 2.0, `Fun-CosyVoice 3` Apache 2.0, `MuseTalk 1.5` MIT, `faster-whisper` MIT, plus this Skill under MIT). Always use your own (or explicitly authorized) voice/likeness and follow platform AI-disclosure rules.
+Not automatically. Check the licenses for the exact weights and dependencies, use only authorized voices and likenesses, and follow disclosure rules.
 
 </details>
 
@@ -246,7 +245,7 @@ Built to the open Agent Skills specification — works seamlessly with **Antigra
 
 ## 📄 License & Community
 
-Released under the **[MIT License](./LICENSE)** — free for personal and commercial creator workflows with attribution.
+Released under the **[MIT License](./LICENSE)** for the code in this repository.
 
 > ### 🥓 Built & Open-Sourced by HankGuo (WeChat Official Account: **算力白肉**)
 >

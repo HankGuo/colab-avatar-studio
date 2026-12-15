@@ -306,4 +306,5 @@ class TestStudioConfiguration(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from test_resume import Resume  # Include offline pipeline tests in the direct CI entry point.
     unittest.main(verbosity=2)

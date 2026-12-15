@@ -59,8 +59,11 @@ Out of scope:
 
 This project exists to clone your own voice and likeness for your own
 channels. Do not use it to clone a voice or face you do not have the right to
-use. The reference audio and avatar images stay in your studio directory
-unless you explicitly export them.
+use. Local files are not confined to this machine during a production run.
+Colab receives the relevant portrait/video, audio, script and instructions.
+Review `pipeline --dry-run` with the intended inputs before using a paid VM.
+Protect your entire studio folder, including intermediary clips, scripts, digests
+and logs. Checkpoints are local consistency checks, not tamper-proof attestations.
 
 ## Supported Python versions
 
@@ -69,6 +72,4 @@ no third-party dependency surface to audit.
 
 ## Model licensing
 
-The default model stack is Apache-2.0 / MIT and commercially usable. The
-repository ships a licence traffic-light table in the README — keep it accurate
-if you change a model.
+The project license does not cover every third-party weight, dependency, or likeness. Verify the exact upstream notices and permissions for each deployment.

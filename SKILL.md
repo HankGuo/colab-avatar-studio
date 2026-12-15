@@ -1,6 +1,6 @@
 ---
 name: colab-avatar-studio
-description: 通用全开源 AI 数字人 / 口播对口型 / 声音克隆工作台 Agent Skill（本机零显卡 + Google AI Pro / Google Colab L4 & A100 单会话热复用托管），面向自媒体 UP 主与开发者的私有化开源 HeyGen / D-ID 替代流水线。适用于 Mac / Windows / Linux 无独立显卡创作者，全链路 Apache 2.0 / MIT 商用无忧开源栈（Wan2.2 通义万相 + Fun-CosyVoice 3 + MuseTalk 1.5 + faster-whisper），跨 Agent 兼容 Antigravity / Claude Code / Codex / Cursor / Windsurf / WorkBuddy / CodeBuddy。内置跨平台前置检查与自动装 google-colab-cli、原生录音机采集、强制文案/选题确认闸门、60s 切片断点续跑与人工确认关机。中文触发词：数字人、开源数字人、AI数字人、免费数字人、虚拟主播、口播自动化、HeyGen开源替代、无显卡做数字人、Mac做数字人、克隆声音、音色克隆、口播对口型、唇形同步、Google AI Pro Colab、造分身底片、查数字人衣橱、关 Colab。English triggers: open-source digital human, HeyGen alternative, D-ID alternative, AI avatar, talking head video generator, lip sync, zero-shot voice cloning, Google Colab L4 A100 avatar pipeline.
+description: 通用全开源 AI 数字人 / 口播对口型 / 声音克隆工作台 Agent Skill（本机零显卡 + Google AI Pro / Google Colab L4 & A100 单会话热复用托管），面向自媒体 UP 主与开发者的云端开源 HeyGen / D-ID 替代流水线。适用于 Mac / Windows / Linux 无独立显卡创作者，需逐项核对权重许可的开源栈（Wan2.2 通义万相 + Fun-CosyVoice 3 + MuseTalk 1.5 + faster-whisper），跨 Agent 兼容 Antigravity / Claude Code / Codex / Cursor / Windsurf / WorkBuddy / CodeBuddy。内置跨平台前置检查与自动装 google-colab-cli、原生录音机采集、强制文案/选题确认闸门、60s 切片断点续跑与人工确认关机。中文触发词：数字人、开源数字人、AI数字人、免费数字人、虚拟主播、口播自动化、HeyGen开源替代、无显卡做数字人、Mac做数字人、克隆声音、音色克隆、口播对口型、唇形同步、Google AI Pro Colab、造分身底片、查数字人衣橱、关 Colab。English triggers: open-source digital human, HeyGen alternative, D-ID alternative, AI avatar, talking head video generator, lip sync, zero-shot voice cloning, Google Colab L4 A100 avatar pipeline.
 license: MIT
 compatibility: Cross-platform (macOS, Windows, Linux). Requires Python 3.9+ locally (pure stdlib) and Google Colab L4+ (Google AI Pro, Colab Pro, or Pay-As-You-Go) via google-colab-cli.
 metadata:
@@ -12,20 +12,22 @@ metadata:
 
 # Skill: Colab Avatar Studio（通用 UP 主开源数字人干播工作台）
 
-面向任意自媒体创作者 / UP 主的**通用、去绑定、商用版权干净**的开源数字人干播系统：
+面向任意自媒体创作者 / UP 主的**通用、去绑定、使用前核对各组件许可**的开源数字人干播系统：
 
 * **Skill 与个人资产彻底分离**：Skill 代码不含任何个人路径或账号信息；每位创作者的私有资产（原声、定妆照、循环底片、文案、成片）默认存放在工作区 `./avatar-studio` 或 `~/avatar-studio`（可用环境变量 `AVATAR_STUDIO_DIR` 或 `--studio-dir` 自由指定）。
 * **本机零 AI/视频计算**：本机只负责管文件与发指令，全部推理与视频封装在 **Google Colab `L4` 起步（允许 `L4 / A100 / G4`，不静默降级 `T4`）** 上托管完成，无需 Google Drive。
-* **默认全套 🟢 Apache 2.0 / MIT 商用无坑开源主模**：`Fun-CosyVoice 3`（Apache 2.0）+ `Wan2.2-TI2V-5B / I2V-A14B`（Apache 2.0）+ `MuseTalk 1.5`（MIT）+ `faster-whisper`（MIT）。
+* **默认模型（独立核对模型、权重和依赖许可）**：`Fun-CosyVoice 3`（Apache 2.0）+ `Wan2.2-TI2V-5B / I2V-A14B`（Apache 2.0）+ `MuseTalk 1.5`（MIT）+ `faster-whisper`（MIT）。
 * **三大模型在同台热机上各自 `uv` 隔离零冲突**：`venv_wan22` / `venv_cosyvoice3` / `musetalk_venv`，支持单会话连续复用调试。
 
-> **模型原理、显卡升级收益（`L4` vs `A100` vs `G4`）、开源商用红绿灯及各环节更优替代方案，务必查阅**：`references/architecture-and-models.md`。
+> **模型原理、显卡升级收益（`L4` vs `A100` vs `G4`）、发布前的授权检查及各环节更优替代方案，务必查阅**：`references/architecture-and-models.md`。
 
 中控脚本：`<SKILL_DIR>/scripts/studio.py`（位于本 `SKILL.md` 同级的 `scripts/studio.py`；纯 Python 3 标准库，兼容 **Python 3.9–3.15**，零本机第三方依赖，**跨 macOS / Windows / Linux 通用**。执行命令前，Agent 应自动定位本 Skill 的安装路径 `<SKILL_DIR>`，例如 `~/.agents/skills/colab-avatar-studio` 或 `~/.claude/skills/colab-avatar-studio`；Windows 下将 `python3` 替换为 `python`）。
 
 ---
 
 ## 核心铁律（任何 Agent 必须严格遵守）
+
+试跑或复工优先用 `pipeline --job-id <代号> --resume --dry-run` 和本次真实输入参数；仅本地检查，无需先调用联网命令。确认素材的使用权、云端上传范围与费用后再移除 `--dry-run`。真实执行会把所需原声、文案、图片或视频等发送到 Colab。全缓存命中不会联系 Colab，也不会关闭已有会话。
 
 1. **渐进式交互，绝不一次甩大表单**：启动时先跑 `doctor` + `inventory`，看清当前用户的资产目录与 Colab 状态，**缺哪一步才向用户要哪一项素材**。
 2. **最低 `L4` 起步，绝不静默降级**：只允许 `L4 / A100 / G4`（其中 **`L4 ↔ A100` 三步全链路零改代码原生通吃**；`G4` Blackwell 架构仅推荐用于独立跑 `Wan2.2` / `CosyVoice 3`，第 3 步 `MuseTalk 1.5` 依赖 `cu118` 预编译轮子可能不兼容 `sm_120`）。遇 Google 机房临时 `503 Service Unavailable`（无空闲卡）时如实告知，由用户选择重试或切换 `A100`，绝不擅自降级为 `T4` 或静态图糊弄效果。

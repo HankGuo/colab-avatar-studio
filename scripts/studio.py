@@ -17,6 +17,8 @@ Architecture (All-L4+ Warm Session Model):
 from __future__ import annotations
 
 import argparse
+import hashlib
+import tempfile
 import datetime as dt
 import json
 import os
@@ -575,7 +577,7 @@ def _run_avatar_stage(
             idle_timeout=300,
             wall_timeout=3600,
         )
-        colab_download(session, "/content/avatar_loop.mp4", out_mp4, auth=auth)
+        download_atomic(session, "/content/avatar_loop.mp4", out_mp4, auth)
     finally:
         if auto_stop:
             stop_session_safe(session, auth=auth)
@@ -670,7 +672,7 @@ def _run_voice_stage(
             idle_timeout=300,
             wall_timeout=1800,
         )
-        colab_download(session, "/content/tts_output.wav", out_wav, auth=auth)
+        download_atomic(session, "/content/tts_output.wav", out_wav, auth)
     finally:
         if auto_stop:
             stop_session_safe(session, auth=auth)
@@ -722,6 +724,11 @@ def _run_video_stage(
         raise FileNotFoundError(f"Audio file not found: {audio_path}")
 
     jid = job_id or f"vid_{avatar_path.stem}_{dt.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    if job_id:
+        local_id(job_id)
+    if chunk_seconds < 1:
+        raise ValueError("Chunk length must be positive.")
+    cache_key = chunk_fingerprint(avatar_path, audio_path, chunk_seconds, bbox_shift)
     chunk_dir = studio_dir / "05_tmp_chunks" / jid
     chunk_dir.mkdir(parents=True, exist_ok=True)
     out_mp4 = studio_dir / "04_outputs" / f"{jid}_final.mp4"
@@ -751,7 +758,7 @@ def _run_video_stage(
         )
 
         manifest_local = chunk_dir / "manifest.json"
-        colab_download(session, "/content/av_job/manifest.json", manifest_local, auth=auth)
+        download_atomic(session, "/content/av_job/manifest.json", manifest_local, auth)
         manifest = json.loads(manifest_local.read_text(encoding="utf-8"))
         total_chunks = int(manifest["total_chunks"])
         print(
@@ -759,10 +766,18 @@ def _run_video_stage(
             flush=True,
         )
 
+        if total_chunks < 1:
+            raise ValueError("Empty chunk manifest.")
+        cache_path = chunk_dir / "chunks-v1.json"
+        previous = read_checkpoint(cache_path)
+        cache = previous.get("chunks") if previous.get("key") == cache_key else {}
+        if not isinstance(cache, dict):
+            cache = {}
         for idx in range(total_chunks):
             local_chunk = chunk_dir / f"chunk_{idx:03d}.mp4"
             remote_chunk = f"/content/av_job/rendered/chunk_{idx:03d}.mp4"
-            if local_chunk.exists() and local_chunk.stat().st_size > 10_000:
+            source = fingerprint(cache_key, idx, total_chunks)
+            if matches_cache(cache.get(str(idx), {}), source, local_chunk):
                 print(
                     f"[resume] Chunk {idx + 1}/{total_chunks} already cached locally; uploading for merge.",
                     flush=True,
@@ -785,7 +800,9 @@ def _run_video_stage(
                 idle_timeout=300,
                 wall_timeout=1800,
             )
-            colab_download(session, remote_chunk, local_chunk, auth=auth)
+            digest = download_atomic(session, remote_chunk, local_chunk, auth)
+            cache[str(idx)] = {"input": source, "output": digest}
+            save_checkpoint(cache_path, {"key": cache_key, "chunks": cache})
             print(f"[progress] Chunk {idx + 1}/{total_chunks} saved locally -> {local_chunk.name}", flush=True)
 
         merge_env = {
@@ -803,7 +820,7 @@ def _run_video_stage(
             idle_timeout=300,
             wall_timeout=1200,
         )
-        colab_download(session, "/content/av_final.mp4", out_mp4, auth=auth)
+        download_atomic(session, "/content/av_final.mp4", out_mp4, auth)
     finally:
         if auto_stop:
             stop_session_safe(session, auth=auth)
@@ -1648,77 +1665,195 @@ def cmd_video(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_pipeline(args: argparse.Namespace) -> int:
-    """End-to-end single warm L4+ session run: (optional Wan2.2 avatar) -> CosyVoice3 -> MuseTalk 1.5."""
-    studio_dir = ensure_studio_dirs(Path(args.studio_dir).expanduser().resolve())
-    if not args.avatar_video and not args.avatar_image:
-        raise ValueError("Provide either --avatar-video <existing_loop.mp4> or --avatar-image <portrait.jpg>")
+def file_signature(path: Path) -> str:
+    """Stream the exact bytes, not file size or mtime, even for large input videos."""
+    if not path.is_file() or not path.stat().st_size:
+        raise ValueError(f"Missing or empty file: {path}")
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
-    ensure_warm_gpu_session(args.session, gpu=args.gpu, auth=args.auth)
 
+def fingerprint(*values: Any) -> str:
+    return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True,
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def read_checkpoint(path: Path) -> Dict[str, Any]:
     try:
-        if args.avatar_video:
-            avatar_mp4 = Path(args.avatar_video).expanduser().resolve()
-        else:
-            final_avatar_prompt = args.avatar_prompt or MOTION_PRESETS[args.motion_preset]
-            avatar_mp4 = _run_avatar_stage(
-                studio_dir=studio_dir,
-                image_path=Path(args.avatar_image).expanduser().resolve(),
-                prompt=final_avatar_prompt,
-                orientation=args.orientation,
-                frames=args.frames,
-                steps=args.steps,
-                guidance_scale=args.guidance_scale,
-                model_id=args.avatar_model_id,
-                output_name=args.avatar_name,
-                gpu=args.gpu,
-                session=args.session,
-                auth=args.auth,
-                auto_stop=False,
-            )
+        entry = json.loads(path.read_text(encoding="utf-8"))
+        return entry if isinstance(entry, dict) and entry.get("schema") == 1 else {}
+    except (OSError, ValueError):
+        return {}
 
-        voice_wav = _run_voice_stage(
-            studio_dir=studio_dir,
-            ref_audio=Path(args.ref_audio).expanduser().resolve(),
-            ref_text=args.ref_text,
-            script_path=Path(args.script).expanduser().resolve() if args.script else None,
-            inline_text=args.text,
-            style=args.style,
-            instruct=args.instruct,
-            denoise_ref=not args.no_denoise,
-            model_id="FunAudioLLM/Fun-CosyVoice3-0.5B-2512",
-            job_id=f"{args.job_id}_voice" if args.job_id else None,
-            gpu=args.gpu,
-            session=args.session,
-            auth=args.auth,
-            auto_stop=False,
-        )
 
-        final_mp4 = _run_video_stage(
-            studio_dir=studio_dir,
-            avatar_path=avatar_mp4,
-            audio_path=voice_wav,
-            chunk_seconds=args.chunk_seconds,
-            bbox_shift=args.bbox_shift,
-            subtitles=args.subtitles,
-            subtitle_lang=args.subtitle_lang,
-            job_id=args.job_id,
-            gpu=args.gpu,
-            session=args.session,
-            auth=args.auth,
-            auto_stop=args.auto_stop,
-        )
-        print(f"\n[PIPELINE COMPLETE] Final output: {final_mp4}")
-    except Exception:
+def save_checkpoint(path: Path, data: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        json.dump({"schema": 1, **data}, stream, sort_keys=True)
+    os.replace(stream.name, path)
+
+
+def matches_cache(entry: Dict[str, Any], key: str, output: Path) -> bool:
+    if not isinstance(entry, dict) or entry.get("input") != key:
+        return False
+    try:
+        return entry.get("output") == file_signature(output)
+    except (OSError, ValueError):
+        return False
+
+
+def download_atomic(session: str, remote: str, target: Path, auth: Optional[str]) -> str:
+    """Never bless a file left over from an interrupted download."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as scratch:
+        staged = Path(scratch) / target.name
+        colab_download(session, remote, staged, auth=auth)
+        digest = file_signature(staged)
+        os.replace(staged, target)
+        return digest
+
+
+def chunk_fingerprint(avatar: Path, audio: Path, seconds: int, shift: int) -> str:
+    return fingerprint("chunk-v1", file_signature(avatar), file_signature(audio), audio.suffix.lower(),
+                       seconds, shift, file_signature(REMOTE_DIR / "colab_lipsync_musetalk.py"))
+
+
+def local_id(label: str) -> str:
+    if (not re.fullmatch(r"[\w.-]{1,120}", label) or label.startswith(".")
+            or label.endswith(".") or label.upper().split(".")[0] in
+            {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+             *(f"LPT{i}" for i in range(1, 10))}):
+        raise ValueError("Use a short filename stem for the job/asset, not a path.")
+    return label
+
+
+def pipeline_plan(args: argparse.Namespace, studio_dir: Path) -> Dict[str, Any]:
+    """Pure local preflight. No VM queries, directory creation, credentials or file uploads."""
+    if bool(args.avatar_video) == bool(args.avatar_image):
+        raise ValueError("Provide exactly one of --avatar-video or --avatar-image.")
+    if bool(args.script) == bool(args.text):
+        raise ValueError("Provide exactly one of --script or --text.")
+    if args.chunk_seconds < 1 or args.frames < 1 or args.steps < 1:
+        raise ValueError("Chunk length, frame count and inference steps must be positive.")
+    if args.resume and not args.job_id:
+        raise ValueError("--resume requires a stable --job-id.")
+    if args.avatar_name:
+        local_id(args.avatar_name)
+    if args.job_id:
+        local_id(args.job_id)
+    ref = Path(args.ref_audio).expanduser().resolve()
+    media = Path(args.avatar_image or args.avatar_video).expanduser().resolve()
+    source = file_signature(media)
+    voice_ref = file_signature(ref)
+    script = Path(args.script).expanduser().resolve().read_text(encoding="utf-8") if args.script else args.text
+    script = script.strip()
+    if not script:
+        raise ValueError("The script is empty.")
+    transcript = args.ref_text
+    if not transcript and ref.with_suffix(".txt").exists():
+        transcript = ref.with_suffix(".txt").read_text(encoding="utf-8").strip()
+    prompt = args.avatar_prompt or MOTION_PRESETS[args.motion_preset]
+    avatar_name = args.avatar_name or media.stem + "_loop"
+    avatar = media if args.avatar_video else studio_dir / "02_avatars" / (avatar_name + ".mp4")
+    jid = args.job_id or "untracked"
+    voice = studio_dir / "04_outputs" / (jid + "_voice.wav")
+    final = studio_dir / "04_outputs" / (jid + "_final.mp4")
+    if final.resolve() in (media, ref) or voice.resolve() in (media, ref) or (args.avatar_image and avatar.resolve() in (media, ref)):
+        raise ValueError("A pipeline output would overwrite a source. Choose another job or avatar name.")
+    state_file = studio_dir / "05_tmp_chunks" / jid / "pipeline-v1.json"
+    state = read_checkpoint(state_file) if args.resume else {}
+    avatar_key = fingerprint(source, media.suffix.lower(), prompt, args.orientation, args.frames,
+                             args.steps, args.guidance_scale, args.avatar_model_id,
+                             file_signature(REMOTE_DIR / "colab_avatar_wan22.py"))
+    voice_key = fingerprint(voice_ref, ref.suffix.lower(), transcript, script, args.style, args.no_denoise,
+                            args.instruct if args.instruct is not None else STYLE_INSTRUCT_MAP.get(args.style, ""),
+                            PIPELINE_VOICE_MODEL, file_signature(REMOTE_DIR / "colab_tts_cosyvoice3.py"))
+    use_avatar = bool(args.avatar_video) or matches_cache(state.get("avatar", {}), avatar_key, avatar)
+    use_voice = matches_cache(state.get("voice", {}), voice_key, voice)
+    final_key = ""
+    if use_avatar and use_voice:
+        final_key = fingerprint(chunk_fingerprint(avatar, voice, args.chunk_seconds, args.bbox_shift),
+                                args.subtitles, args.subtitle_lang)
+    use_final = bool(final_key) and matches_cache(state.get("video", {}), final_key, final)
+    stages = {"avatar": "provided" if args.avatar_video else ("reuse" if use_avatar else "run"),
+              "voice": "reuse" if use_voice else "run",
+              "video": "reuse" if use_final else "run"}
+    uploads = []
+    if not use_avatar:
+        uploads.extend(["portrait", "motion prompt"])
+    if not use_voice:
+        uploads.extend(["reference recording", "transcript/instructions", "script"])
+    if not use_final:
+        uploads.extend(["avatar video", "narration", "any reusable video chunks"])
+    return {"stages": stages, "uploads_if_executed": uploads, "state": state, "path": state_file,
+            "avatar": avatar, "voice": voice, "video": final, "avatar_key": avatar_key,
+            "voice_key": voice_key, "prompt": prompt, "media": media, "ref": ref}
+
+
+PIPELINE_VOICE_MODEL = "FunAudioLLM/Fun-CosyVoice3-0.5B-2512"
+
+
+def cmd_pipeline(args: argparse.Namespace) -> int:
+    """Validate locally, reuse verified local stages, then start only the necessary remote work."""
+    studio_dir = Path(args.studio_dir).expanduser().resolve()
+    plan = pipeline_plan(args, studio_dir)
+    stages = plan["stages"]
+    if args.dry_run:
+        print(json.dumps({"mode": "local-plan", "stages": stages, "gpu_requested": args.gpu,
+                          "uploads_if_executed": plan["uploads_if_executed"],
+                          "would_contact_colab": stages["video"] == "run",
+                          "billing_estimate": None}, indent=2))
+        return 0
+    if stages["video"] == "reuse":
+        print(f"[local] Verified final video: {plan['video']}. No VM started or stopped.")
+        return 0
+    ensure_studio_dirs(studio_dir)
+    state = plan["state"]
+
+    def remember(stage: str, key: str, output: Path) -> None:
+        if args.job_id:
+            state[stage] = {"input": key, "output": file_signature(output)}
+            save_checkpoint(plan["path"], state)
+
+    # Single owner for --auto-stop on the full pipeline, including interruptions.
+    ensure_warm_gpu_session(args.session, gpu=args.gpu, auth=args.auth)
+    try:
+        avatar = plan["avatar"]
+        if stages["avatar"] == "run":
+            avatar = _run_avatar_stage(
+                studio_dir=studio_dir, image_path=plan["media"], prompt=plan["prompt"],
+                orientation=args.orientation, frames=args.frames, steps=args.steps,
+                guidance_scale=args.guidance_scale, model_id=args.avatar_model_id,
+                output_name=args.avatar_name, gpu=args.gpu, session=args.session,
+                auth=args.auth, auto_stop=False)
+            remember("avatar", plan["avatar_key"], avatar)
+        voice = plan["voice"]
+        if stages["voice"] == "run":
+            voice = _run_voice_stage(
+                studio_dir=studio_dir, ref_audio=plan["ref"], ref_text=args.ref_text,
+                script_path=Path(args.script).expanduser().resolve() if args.script else None,
+                inline_text=args.text, style=args.style, instruct=args.instruct,
+                denoise_ref=not args.no_denoise, model_id=PIPELINE_VOICE_MODEL,
+                job_id=f"{args.job_id}_voice" if args.job_id else None,
+                gpu=args.gpu, session=args.session, auth=args.auth, auto_stop=False)
+            remember("voice", plan["voice_key"], voice)
+        key = fingerprint(chunk_fingerprint(avatar, voice, args.chunk_seconds, args.bbox_shift),
+                          args.subtitles, args.subtitle_lang)
+        final = _run_video_stage(
+            studio_dir=studio_dir, avatar_path=avatar, audio_path=voice,
+            chunk_seconds=args.chunk_seconds, bbox_shift=args.bbox_shift, subtitles=args.subtitles,
+            subtitle_lang=args.subtitle_lang, job_id=args.job_id, gpu=args.gpu,
+            session=args.session, auth=args.auth, auto_stop=False)
+        remember("video", key, final)
+        print(f"[PIPELINE COMPLETE] Final output: {final}")
+    finally:
         if args.auto_stop:
             stop_session_safe(args.session, auth=args.auth)
         else:
-            print(
-                f"\n[NOTE] Pipeline stopped on error. Warm session '{args.session}' is still kept alive "
-                f"for quick retry/debug. Run `python3 {Path(__file__)} stop-all` if you want to shut it down now.",
-                flush=True,
-            )
-        raise
+            print("[NOTE] Check the remote session and billing; it may still be active.")
     return 0
 
 
@@ -1826,6 +1961,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_vid.set_defaults(func=cmd_video)
 
     p_pipe = sub.add_parser("pipeline", help="Run full end-to-end (optional avatar -> voice -> video) on ONE warm L4+ session")
+    p_pipe.add_argument("--dry-run", action="store_true", help="Local JSON plan, no Colab or file writes")
+    p_pipe.add_argument("--resume", action="store_true", help="Reuse SHA-256 checked stages of --job-id")
     p_pipe.add_argument("--ref-audio", required=True)
     p_pipe.add_argument("--ref-text", default="")
     p_pipe.add_argument("--script", default="")
@@ -1870,7 +2007,7 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\n[INTERRUPTED] Operation cancelled by user.", file=sys.stderr, flush=True)
         return 130
-    except (RuntimeError, TimeoutError, FileNotFoundError, ValueError) as exc:
+    except (RuntimeError, OSError, ValueError) as exc:
         if os.environ.get("COLAB_AVATAR_DEBUG") == "1":
             raise
         print(f"\n[ERROR] {exc}", file=sys.stderr, flush=True)

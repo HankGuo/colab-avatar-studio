@@ -2,9 +2,9 @@
 
 # 🎬 Colab Avatar Studio — 开源 AI 数字人 Agent Skill
 
-**零本地显卡（Mac / Windows / Linux 通用），把 Google AI Pro / Google Colab 闲置 L4 & A100 算力，变成你的全开源、可商用 AI 数字人（声音克隆 + 动态底片 + 唇形同步）全自动流水线。**
+**零本地显卡（Mac / Windows / Linux 通用），把 Google AI Pro / Google Colab 闲置 L4 & A100 算力，变成你的云端 AI 数字人（声音克隆 + 动态底片 + 唇形同步）全自动流水线。**
 
-**One cross-Agent Skill to turn idle Google AI Pro / Google Colab L4 & A100 GPUs into a 100% open-source, commercially clean AI Digital Human & Talking-Head pipeline (Wan2.2 + CosyVoice 3 + MuseTalk 1.5).**
+**One cross-Agent Skill to turn idle Google AI Pro / Google Colab L4 & A100 GPUs into a cloud-based AI Digital Human & Talking-Head pipeline (Wan2.2 + CosyVoice 3 + MuseTalk 1.5).**
 
 [简体中文](./README.md) · [English](./README_EN.md) · [模型架构与商用合规深度参考](./references/architecture-and-models.md) · [llms.txt (AI 检索摘要)](./llms.txt)
 
@@ -12,21 +12,32 @@
 [![Agent Skills Standard](https://img.shields.io/badge/Agent_Skill-Cross--Agent_Compatible-blue.svg)](#一分钟跨平台--跨-agent-安装)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%E2%80%933.15_Stdlib_Only-3776AB.svg)](#前置条件)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#一分钟跨平台--跨-agent-安装)
-[![Commercial Clean](https://img.shields.io/badge/Models-Apache_2.0_%2F_MIT_Only-brightgreen.svg)](#开源商用红绿灯严防商单踩雷)
 [![Colab GPU](https://img.shields.io/badge/Google_Colab-L4_%7C_A100_Warm_Session-F9AB00.svg)](#google-colab-显卡档位与真实实测账单)
 
 </div>
 
+## 断连或改稿后，先看哪几步需要重跑
+
+请换成自己有权使用的素材。这条命令只在本地读取输入并输出 JSON 计划，不安装 CLI、不建目录、不开机、不上传。
+
+```sh
+python3 scripts/studio.py pipeline --job-id episode01 --resume --dry-run \
+  --avatar-video loop.mp4 --ref-audio sample.wav --script episode.txt
+```
+
+核对上传清单再去掉 `--dry-run`：真实执行会把所需素材与文本传至 Colab，可能产生费用。指定固定 `--job-id` 后记录检查点，`--resume` 按输入、远程脚本和本地成品的 SHA-256 判定复用。全命中不请求云端，也不关闭旧会话。只改字幕可复用已渲染切片，仍需准备和合并。旧版仅按大小判断的缓存不再采信。请勿并发操作同一任务或会话。[恢复规则与验证方法](references/recovery.md)。
+
+
 
 ### English Summary
 
-**Colab Avatar Studio** is an **open-source AI digital-human Agent Skill** — a fully commercial-clean
+**Colab Avatar Studio** is an **open-source AI digital-human Agent Skill** — an
 alternative to HeyGen / D-ID that needs **no local GPU**. It turns idle Google Colab L4 / A100 capacity into
 a complete talking-head production line: voice cloning, animated base plate, lip sync and auto subtitles.
 
 - **Zero local GPU** — runs on macOS / Windows / Linux; only a browser and a Colab session
 - **Fully open pipeline** — Wan2.2 (motion) + CosyVoice 3 (TTS + voice cloning) + MuseTalk 1.5 (lip sync),
-  all Apache-2.0 / MIT licensed and **safe for commercial work**
+  requiring separate checks of model licenses and third-party notices
 - **One Skill, many agents** — installable into Claude Code, Codex, Antigravity, Cursor and other Skill-capable
   assistants
 - **Measured, not guessed** — real Colab billing figures and per-stage timings published in the README
@@ -35,22 +46,22 @@ a complete talking-head production line: voice cloning, animated base plate, lip
 
 > Keywords: `AI digital human` · `talking head generator` · `HeyGen alternative` · `open source avatar pipeline`
 > `voice cloning` · `lip sync` · `Google Colab GPU` · `Wan2.2 + CosyVoice 3 + MuseTalk`
-> `AI video generation` · `commercially safe AI models` · `free GPU digital human` · `Colab notebook avatar` ·
+> `AI video generation` · `open source AI models` · `free GPU digital human` · `Colab notebook avatar` ·
 > `talking head video` · `open source HeyGen alternative`
 
 ---
 
 ## ⚡ TL;DR 核心参数速查（Quick Facts）
 
-> **一句话定义**：`colab-avatar-studio` 是一个开源 MIT **AI 数字人 Agent Skill**（零月费、私有资产留本机的 **HeyGen / D-ID 开源替代工作流**），通过 `google-colab-cli` 将闲置的 **Google AI Pro / Google Colab L4 & A100 显卡** 编排为全自动「**声音克隆 + 动态形象底片 + 唇形同步 + 自动字幕**」生产管线。
+> **一句话定义**：`colab-avatar-studio` 是一个开源 MIT **AI 数字人 Agent Skill**（按云端资源计费的 **HeyGen / D-ID 开源替代工作流**），通过 `google-colab-cli` 将闲置的 **Google AI Pro / Google Colab L4 & A100 显卡** 编排为全自动「**声音克隆 + 动态形象底片 + 唇形同步 + 自动字幕**」生产管线。
 
 | 关键维度 | 规格与实测事实（口径：`2026-12`） |
 | :--- | :--- |
-| **定位与适用场景** | 个人 AI 数字人、自媒体口播自动化、虚拟主播、多语种出海视频、HeyGen / D-ID 私有化开源替代 |
+| **定位与适用场景** | 个人 AI 数字人、自媒体口播自动化、虚拟主播、多语种出海视频、HeyGen / D-ID 云端开源替代 |
 | **默认开源主模栈** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` + `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` + `TMElyralab/MuseTalk` v1.5 + `faster-whisper` |
-| **商用授权级别** | **🟢 100% Apache 2.0 / MIT**（代码与权重均可放心用于商业自媒体与商单变现） |
+| **授权范围** | 本仓库 MIT。模型权重、依赖、声音、肖像及素材需分别确认。 |
 | **本地硬件与系统** | **零本地 GPU 依赖**；纯 Python 3.9–3.15 标准库，原生兼容 **macOS（含 Apple Silicon MacBook）/ Windows / Linux** |
-| **云端显卡与实测成本** | 最低 **Google Colab `L4`**，遇 `503` 无缝切 **`A100`**（零改代码）；`A100-40G` 首次建环境 + 3分31秒完整成片实测总耗 **`6.20 CU`** |
+| **云端显卡与实测成本** | 最低 **Google Colab `L4`**，遇 `503` 可手动改选 **`A100`**（零改代码）；`A100-40G` 首次建环境 + 3分31秒完整成片实测总耗 **`6.20 CU`** |
 | **兼容 AI Agent 宿主** | 遵循开放 **Agent Skills** 规范：兼容 **Antigravity / Claude Code / Codex CLI / Cursor / Windsurf / WorkBuddy / CodeBuddy** |
 
 ---
@@ -64,9 +75,9 @@ a complete talking-head production line: voice cloning, animated base plate, lip
 | 维度 | 商业 SaaS（如 HeyGen / D-ID）与手工 Colab | **`colab-avatar-studio`（开源数字人 Skill）** |
 | :--- | :--- | :--- |
 | **本地硬件要求** | 本地跑要 24G+ 显卡，笔记本风扇起飞 | **本机零 AI / 视频计算**，轻薄本 / Mac / Windows / Linux 全通用 |
-| **私有资产安全** | 照片与原声传给第三方商业 SaaS 平台 | **资产 100% 留在本机**，云端 GPU 用完即销毁，无需挂载 Google Drive |
+| **素材去向** | 照片与原声传给商业平台 | 本地管理素材；渲染需要上传所选素材和文本至 Colab，云端会话默认保留 |
 | **依赖冲突地狱** | `diffusers` / `transformers` / `mmcv` 互相打架 | **单台热机内三套 `uv` 隔离环境**（Py3.13 + Py3.13 + Py3.10），零冲突 |
-| **商用版权风险** | 误用 `CC-BY-NC` / `InsightFace` 等非商用权重 | **默认全链路 🟢 Apache 2.0 / MIT**，接商单、发平台无版权隐患 |
+| **授权检查** | 依平台和素材条款而定 | 核对实际下载的权重、依赖及人物授权，不能仅凭本项目许可判断 |
 | **长视频稳定性** | 跑 5 分钟断连重来、算力白烧 | **60 秒切片本地断点续跑** + 三层解耦超时保护 |
 | **算力成本控制** | 反复冷启动抢卡，或者忘记关机扣爆余额 | **单会话热复用** + 产出后汇报实时费率，**人工确认再关机归零** |
 
@@ -194,30 +205,17 @@ python3 scripts/studio.py pipeline \
 
 | 制作场景 | 动态/形象层 | 声音克隆层 | 口型/合成层 | 推荐 GPU | 商用评级 | 一句话选型理由 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **🔥 方案 A：日常干播性价比标配（默认内置）** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` | `TMElyralab/MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | 90% 知识/科技 UP 主主力，支持 10 分钟长视频，底片一次造好反复用 |
-| **⚡ 方案 B：真人实拍极速复用线（最强真实感）** | 手机三脚架实拍 30 秒自然呼吸/微点头视频（跳过 I2V） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | 100% 真人皮肤与光影，零底片生成算力，周更/日更吞吐最快 |
-| **🎬 方案 C：旗舰电影感底片线（重磅爆款）** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers`（14B MoE 满血） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5（A100） | **`A100-80G`** / **`G4-96G`**（独立造底片） | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | `studio.py avatar --model-id Wan-AI/Wan2.2-I2V-A14B-Diffusers` 一键切 14B 满血质感 |
-| **🕺 方案 D：音频直驱大幅手势短片（进阶扩展）** | `Wan-AI/Wan2.2-S2V-14B` 或 `antgroup/echomimic_v3` | `Fun-CosyVoice 3-0.5B` | 模型端到端音画直出 | **`A100-80G`** / **`G4-96G`** | 🟢 **全绿灯**<br/>Apache 2.0 | 适合 15–60 秒高表现力开场/带货短片，动作幅度大但算力开销高 |
-| **🌍 方案 E：方言 / 出海多语种矩阵** | 复用方案 A / B 同一张底片 | `Fun-CosyVoice 3-0.5B`（支持 18+ 方言与 9 外语） | `MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | `--style sichuan / cantonese / shanghai / english / japanese` 一键同声线出海 |
+| **🔥 方案 A：日常干播性价比标配（默认内置）** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` | `TMElyralab/MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 逐项核对 | 90% 知识/科技 UP 主主力，支持 10 分钟长视频，底片一次造好反复用 |
+| **⚡ 方案 B：真人实拍极速复用线（最强真实感）** | 手机三脚架实拍 30 秒自然呼吸/微点头视频（跳过 I2V） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | 逐项核对 | 100% 真人皮肤与光影，零底片生成算力，周更/日更吞吐最快 |
+| **🎬 方案 C：旗舰电影感底片线（重磅爆款）** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers`（14B MoE 满血） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5（A100） | **`A100-80G`** / **`G4-96G`**（独立造底片） | 逐项核对 | `studio.py avatar --model-id Wan-AI/Wan2.2-I2V-A14B-Diffusers` 一键切 14B 满血质感 |
+| **🕺 方案 D：音频直驱大幅手势短片（进阶扩展）** | `Wan-AI/Wan2.2-S2V-14B` 或 `antgroup/echomimic_v3` | `Fun-CosyVoice 3-0.5B` | 模型端到端音画直出 | **`A100-80G`** / **`G4-96G`** | 逐项核对 | 适合 15–60 秒高表现力开场/带货短片，动作幅度大但算力开销高 |
+| **🌍 方案 E：方言 / 出海多语种矩阵** | 复用方案 A / B 同一张底片 | `Fun-CosyVoice 3-0.5B`（支持 18+ 方言与 9 外语） | `MuseTalk` v1.5 + `faster-whisper` | **`L4`** / **`A100`** | 逐项核对 | `--style sichuan / cantonese / shanghai / english / japanese` 一键同声线出海 |
 
 ---
 
-## 🚦 开源商用红绿灯（严防商单踩雷）
+## 发布前的授权检查
 
-自媒体接商单、做平台变现最容易忽略**「代码开源 ≠ 权重可商用」**的陷阱。以下是本 Skill 选型时的逐项核验清单：
-
-| 状态 | 模型 | 代码协议 | 权重协议 | 商业 UP 主建议 |
-| :---: | :--- | :--- | :--- | :--- |
-| 🟢 | **`Wan-AI/Wan2.2-TI2V-5B / I2V-A14B / S2V-14B`** | Apache 2.0 | Apache 2.0 | **放心商用**（本 Skill 默认） |
-| 🟢 | **`FunAudioLLM/Fun-CosyVoice3-0.5B-2512`** | Apache 2.0 | Apache 2.0 | **放心商用**（本 Skill 默认） |
-| 🟢 | **`TMElyralab/MuseTalk` v1.5** | MIT | MIT | **放心商用**（本 Skill 默认） |
-| 🟢 | **`Systran/faster-whisper`** | MIT | MIT | **放心商用**（本 Skill 默认） |
-| 🟢 | **`antgroup/echomimic_v3`** | Apache 2.0 | Apache 2.0 | **放心商用**（进阶音频直驱备选） |
-| 🟡 | **`index-tts/index-tts` (IndexTTS)** | Apache 2.0 | Bilibili Model License | 含规模阈值条款（超 1 亿 MAU 或 1 亿年营收需书面授权），商用前请复核官方 LICENSE |
-| 🟡 | **`bytedance/LatentSync`** | Apache 2.0 | OpenRAIL / 自定义约束 | 嘴部细节高但速度慢，商用前请核对具体版本 Hugging Face Model Card |
-| 🟡 | **`KwaiVGI/LivePortrait`** | MIT | MIT（捆绑 InsightFace） | 默认依赖 `InsightFace buffalo_l`（**仅限非商用科研**），商用必须替换人脸检测器 |
-| 🔴 | **`SWivid/F5-TTS`** | MIT | **CC-BY-NC 4.0** | 官方预训练权重与数据集禁止商用，请勿直接商单裸用 |
-| 🔴 | **`2noise/ChatTTS`** | **AGPL-3.0** | **CC-BY-NC 4.0** | 强传染协议 + 权重严格限科研教育非商用 |
+本仓库的 MIT 许可证不替代其他组件许可。请按实际下载版本逐一核对 [Wan](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers)、[CosyVoice](https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512)、[MuseTalk 维护者对第三方组件的说明](https://github.com/TMElyralab/MuseTalk/issues/428)、[faster-whisper](https://github.com/SYSTRAN/faster-whisper) 及其依赖；另外确认肖像、原声、文案的用途授权及平台披露要求。
 
 ---
 
@@ -272,7 +270,7 @@ python3 scripts/studio.py pipeline \
 <details>
 <summary><b>3. 这套开源数字人可以商用、发 B 站 / 抖音 / 视频号 / YouTube 接商单吗？</b></summary>
 
-默认全链路均为 **🟢 Apache 2.0 / MIT**（`Wan2.2` Apache 2.0 + `Fun-CosyVoice 3` Apache 2.0 + `MuseTalk 1.5` MIT + `faster-whisper` MIT + 本项目 MIT），代码与模型权重均无非商用限制。使用时只需遵守两条底线：① 使用创作者本人或获明确书面授权的肖像与原声；② 按各平台规范勾选「AI 辅助生成」标识。
+不能一概而论。分别核对所用代码、模型与依赖的许可，并取得声音及肖像的明确授权，遵守发布平台的 AI 标记要求。
 
 </details>
 
@@ -315,7 +313,7 @@ colab-avatar-studio/
 
 ## 📄 开源协议与作者交流
 
-本项目基于 **[MIT License](./LICENSE)** 开源——你可以自由使用、修改、二次开发并用于个人及商业自媒体创作，仅需保留版权与许可声明。
+本项目基于 **[MIT License](./LICENSE)** 开源——你可以自由使用、修改、二次开发并用于个人及商业自媒体创作，本许可仅适用于本仓库代码，须保留版权与许可声明。
 
 <details>
 <summary><sub>关注公众号「算力白肉」</sub></summary>

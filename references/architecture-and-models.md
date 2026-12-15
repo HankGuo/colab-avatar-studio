@@ -43,32 +43,17 @@ flowchart LR
 
 | 制作场景 | 动态/形象层 | 语音克隆层 | 口型/渲染层 | 推荐 GPU | 商用协议评级 | 适用人群与特点 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **方案 A：日常干播性价比标配（本 Skill 默认）** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers`（动态底片一次生成永久复用） | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512`（普通话/18+方言/9外语） | `TMElyralab/MuseTalk` v1.5（60s 切片续跑）+ `faster-whisper` | **`L4`** (22.5G) / **`A100`** (40G/80G) | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | 90% 知识/科技/口播 UP 主主力，支持最长 10 分钟长干播，单条成本极低 |
-| **方案 B：真人实拍极速复用线（最强真实感）** | 手机架稳实拍 **30 秒自然呼吸/轻点头视频**（直接放 `02_avatars/`，跳过 Wan2.2） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | 状态好时实拍一次，以后每期换稿直接出片；画质与肢体 100% 真人感，省去底片算力 |
-| **方案 C：旗舰电影感底片线（高光爆款）** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers`（双阶段 MoE 14B 满血） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5（在 A100 跑）或 `LatentSync`（见合规说明） | **`A100-80G`**（三步通吃）或 **`G4-96G`**（独立造底片） | 🟢 全绿灯（若换 LatentSync 为 🟡） | 追求极致皮肤纹理、光影质感与更自然微动作的频道封面/重磅期 |
-| **方案 D：端到端音频直驱大幅手势（短片进阶）** | `Wan-AI/Wan2.2-S2V-14B` 或 `antgroup/echomimic_v3`（音画联合直出） | `Fun-CosyVoice 3-0.5B` | 模型原生直出（无需二次贴嘴） | **`A100-80G`** / **`G4-96G`** | 🟢 **全绿灯**<br/>Apache 2.0 | 适合 15–60 秒高表现力开场/带货短片；长视频算力开销远高于方案 A |
-| **方案 E：出海多语种 / 方言矩阵** | 复用方案 A/B 同一张底片 | `Fun-CosyVoice 3-0.5B`（`--style english / japanese / cantonese / sichuan / shanghai`） | `MuseTalk` v1.5 + `faster-whisper`（`--subtitle-lang en/ja/zh`） | **`L4`** / **`A100`** | 🟢 **全绿灯**<br/>Apache 2.0 + MIT | 一份文案多语种同声线分发（YouTube / B站 / 视频号 / TikTok） |
+| **方案 A：日常干播性价比标配（本 Skill 默认）** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers`（动态底片一次生成永久复用） | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512`（普通话/18+方言/9外语） | `TMElyralab/MuseTalk` v1.5（60s 切片续跑）+ `faster-whisper` | **`L4`** (22.5G) / **`A100`** (40G/80G) | 逐项核对 | 90% 知识/科技/口播 UP 主主力，支持最长 10 分钟长干播，单条成本极低 |
+| **方案 B：真人实拍极速复用线（最强真实感）** | 手机架稳实拍 **30 秒自然呼吸/轻点头视频**（直接放 `02_avatars/`，跳过 Wan2.2） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5 | **`L4`** / **`A100`** | 逐项核对 | 状态好时实拍一次，以后每期换稿直接出片；画质与肢体 100% 真人感，省去底片算力 |
+| **方案 C：旗舰电影感底片线（高光爆款）** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers`（双阶段 MoE 14B 满血） | `Fun-CosyVoice 3-0.5B` | `MuseTalk` v1.5（在 A100 跑）或 `LatentSync`（见合规说明） | **`A100-80G`**（三步通吃）或 **`G4-96G`**（独立造底片） | 逐项核对 | 追求极致皮肤纹理、光影质感与更自然微动作的频道封面/重磅期 |
+| **方案 D：端到端音频直驱大幅手势（短片进阶）** | `Wan-AI/Wan2.2-S2V-14B` 或 `antgroup/echomimic_v3`（音画联合直出） | `Fun-CosyVoice 3-0.5B` | 模型原生直出（无需二次贴嘴） | **`A100-80G`** / **`G4-96G`** | 逐项核对 | 适合 15–60 秒高表现力开场/带货短片；长视频算力开销远高于方案 A |
+| **方案 E：出海多语种 / 方言矩阵** | 复用方案 A/B 同一张底片 | `Fun-CosyVoice 3-0.5B`（`--style english / japanese / cantonese / sichuan / shanghai`） | `MuseTalk` v1.5 + `faster-whisper`（`--subtitle-lang en/ja/zh`） | **`L4`** / **`A100`** | 逐项核对 | 一份文案多语种同声线分发（YouTube / B站 / 视频号 / TikTok） |
 
 ---
 
-## 三、开源商用红绿灯（严查协议，避免 UP 主接商单踩雷）
+## 发布前的授权检查
 
-> 评级标准：🟢 **Apache 2.0 / MIT**（代码与权重均可无条件商用）｜🟡 **OpenRAIL / 阈值商业条款 / 混合组件**（商用前需核对具体条款或替换依赖）｜🔴 **CC-BY-NC / Research Only**（严禁用于商业变现自媒体）。
-
-| 环节 | 模型 / 仓库 | 代码协议 | 权重协议 | 商用评级 | 关键备注 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **动态底片** | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | Apache 2.0 | Apache 2.0 | 🟢 **首选** | L4/A100 稳跑 704×1280，本 Skill 默认主模 |
-| **动态底片** | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` | Apache 2.0 | Apache 2.0 | 🟢 **推荐** | 14B MoE 满血画质，建议 A100-80G / G4-96G |
-| **音频直驱** | `Wan-AI/Wan2.2-S2V-14B` | Apache 2.0 | Apache 2.0 | 🟢 **推荐** | 端到端语音驱动视频，适合短片 |
-| **音频直驱** | `antgroup/echomimic_v3` | Apache 2.0 | Apache 2.0 | 🟢 **推荐** | 蚂蚁开源音频驱动半身/手势数字人 |
-| **声音克隆** | `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` | Apache 2.0 | Apache 2.0 | 🟢 **首选** | 普通话 + 18+ 方言 + 9 外语，本 Skill 默认主模 |
-| **声音克隆** | `index-tts/index-tts` (IndexTTS / 2) | Apache 2.0 | Bilibili Model License | 🟡 **注意条款** | 商用含月活/营收阈值条款（超 1 亿 MAU 或 1 亿年营收需书面授权），商用前请复核官方 LICENSE |
-| **声音克隆** | `SWivid/F5-TTS` | MIT | **CC-BY-NC 4.0** | 🔴 **避坑** | 代码 MIT 但官方预训练权重与数据集为非商用协议，切勿直接商单裸用 |
-| **声音克隆** | `2noise/ChatTTS` | **AGPL-3.0** | **CC-BY-NC 4.0** | 🔴 **避坑** | 强传染协议 + 权重严格限科研教育非商用 |
-| **对口型** | `TMElyralab/MuseTalk` (v1.5) | MIT | MIT | 🟢 **首选** | 单步潜空间极速渲染，长视频吞吐之王，本 Skill 默认主模 |
-| **对口型** | `bytedance/LatentSync` | Apache 2.0 | OpenRAIL / 自定义约束 | 🟡 **注意条款** | 嘴部细节高，但速度较慢；商用前请核对具体版本 Hugging Face Model Card 权重约束 |
-| **面部驱动** | `KwaiVGI/LivePortrait` | MIT | MIT（**捆绑 InsightFace 非商用**） | 🟡 **需去依赖** | 核心 MIT，但默认人脸裁切依赖 `InsightFace buffalo_l`（仅限非商用科研），商用必须替换为合规检测器 |
-| **字幕识别** | `Systran/faster-whisper` (`large-v3-turbo`) | MIT | MIT | 🟢 **首选** | GPU `float16` 秒级精准断句压字幕 |
+本仓库的 MIT 许可证不替代其他组件许可。请按实际下载版本逐一核对 [Wan](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers)、[CosyVoice](https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512)、[MuseTalk 维护者对第三方组件的说明](https://github.com/TMElyralab/MuseTalk/issues/428)、[faster-whisper](https://github.com/SYSTRAN/faster-whisper) 及其依赖；另外确认肖像、原声、文案的用途授权及平台披露要求。
 
 ---
 
